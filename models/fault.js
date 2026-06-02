@@ -1,0 +1,21 @@
+import mongoose from "mongoose";
+
+const faultSchema = new mongoose.Schema(
+    {
+    faultType: String,
+    status: String,
+
+    description: String,
+
+    location: {
+        locationName: String,
+        latitude: Number,
+        longitude: Number
+    },
+
+    technician: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User"
+    },
+
+}, { timestamps: true });
