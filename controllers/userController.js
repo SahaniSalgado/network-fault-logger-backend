@@ -8,7 +8,7 @@ import jwt from "jsonwebtoken";
 //js id="r7m2ka"
 
 
-// REGISTER USER
+// REGISTER USER - http://localhost:5000/api/users/register
 export async function registerUser(req, res) {
   try {
 
@@ -45,7 +45,7 @@ export async function registerUser(req, res) {
 }
 
 
-// LOGIN USER
+// LOGIN USER - http://localhost:5000/api/users/login
 export async function loginUser(req, res) {
   try {
 
@@ -97,7 +97,7 @@ export async function loginUser(req, res) {
 }
 
 
-// GET ALL USERS
+// GET ALL USERS - http://localhost:5000/api/users
 export async function getAllUsers(req, res) {
   try {
 
@@ -114,3 +114,5 @@ export async function getAllUsers(req, res) {
   }
 }
 
+//"email": "sahani@gmail,com",
+//  "password": "abc"

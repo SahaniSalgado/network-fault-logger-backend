@@ -19,3 +19,7 @@ const faultSchema = new mongoose.Schema(
     },
 
 }, { timestamps: true });
+
+const Fault = mongoose.model("Fault", faultSchema);
+
+export default Fault;

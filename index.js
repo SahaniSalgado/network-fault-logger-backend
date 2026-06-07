@@ -1,17 +1,30 @@
 import express from "express";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
+import cors from "cors";
 import userRouter from "./routers/userRouter.js";
+import faultRouter from "./routers/faultRouter.js";
+
+
+
+
+
 
 dotenv.config();
 
-const app = express(); // ✅ CREATE APP FIRST
+const app = express(); 
 
-app.use(express.json()); // middleware
+app.use(cors());
+app.use(express.json());
 
-
-// plug routers
+// ROUTES
 app.use("/api/users", userRouter);
+app.use("/api/faults", faultRouter);
+
+
+
+
+
 
 
 // MongoDB connection
@@ -22,7 +35,6 @@ mongoose
   .then(() => {
     console.log("connected to mongodb");
 
-    // start server ONLY after DB connects
     app.listen(5000, () => {
       console.log("server is running on port 5000");
     });
