@@ -3,7 +3,7 @@ import Fault from "../models/fault.js";
 // CREATE FAULT - POST /api/faults - http://localhost:5000/api/faults
 export async function createFault(req, res) {
   try {
-    const { faultType, status, description, location, technician } = req.body;
+    const { faultType, status, description, location, technician, beforeImageUrl, afterImageUrl } = req.body;
 
     const fault = await Fault.create({
       faultType,
@@ -11,6 +11,8 @@ export async function createFault(req, res) {
       description,
       location,
       technician,
+      beforeImageUrl,
+      afterImageUrl,
     });
 
     res.status(201).json({

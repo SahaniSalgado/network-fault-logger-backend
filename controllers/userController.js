@@ -113,6 +113,3 @@ export async function getAllUsers(req, res) {
 
   }
 }
-
-//"email": "sahani@gmail,com",
-//  "password": "abc"

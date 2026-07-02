@@ -18,6 +18,9 @@ const faultSchema = new mongoose.Schema(
         ref: "User"
     },
 
+    beforeImageUrl: String,
+    afterImageUrl: String,
+
 }, { timestamps: true });
 
 const Fault = mongoose.model("Fault", faultSchema);
