@@ -1,4 +1,5 @@
 import Fault from "../models/fault.js";
+import User from "../models/user.js";
 
 // CREATE FAULT - POST /api/faults - http://localhost:5000/api/faults
 export async function createFault(req, res) {
@@ -18,6 +19,27 @@ export async function createFault(req, res) {
     res.status(201).json({
       message: "Fault created successfully",
       fault,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+}
+
+// GET FAULTS STATS - GET /api/faults/stats
+export async function getFaultStats(req, res) {
+  try {
+    const total = await Fault.countDocuments();
+    const pending = await Fault.countDocuments({ status: /pending/i });
+    const completed = await Fault.countDocuments({ status: /completed/i });
+    const technicians = await User.countDocuments({ role: "technician" });
+
+    res.status(200).json({
+      total,
+      pending,
+      completed,
+      technicians,
     });
   } catch (error) {
     res.status(500).json({
