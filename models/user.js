@@ -29,6 +29,13 @@ const userSchema = new mongoose.Schema(
       minlength: 6,
     },
 
+    employeeId: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+    },
+
     role: {
       type: String,
       enum: ["admin", "technician"],

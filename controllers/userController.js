@@ -1,24 +1,33 @@
 
-
-import User from "../models/User.js";
+import User from "../models/user.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-
-
-//js id="r7m2ka"
-
 
 // REGISTER USER - http://localhost:5000/api/users/register
 export async function registerUser(req, res) {
   try {
+    const { firstName, lastName, email, password, role, employeeId } = req.body;
+    const trimmedEmployeeId = employeeId?.trim();
+    const normalizedEmail = email?.trim().toLowerCase();
 
-    const { firstName, lastName, email, password, role } = req.body;
+    if (!firstName || !lastName || !normalizedEmail || !password || !trimmedEmployeeId) {
+      return res.status(400).json({
+        message: "Please provide first name, last name, email, password, and employee ID",
+      });
+    }
 
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({ email: normalizedEmail });
+    const existingEmployeeId = await User.findOne({ employeeId: trimmedEmployeeId });
 
     if (existingUser) {
       return res.status(400).json({
-        message: "User already exists",
+        message: "User already exists with that email",
+      });
+    }
+
+    if (existingEmployeeId) {
+      return res.status(400).json({
+        message: "Employee ID already exists",
       });
     }
 
@@ -27,16 +36,19 @@ export async function registerUser(req, res) {
     const user = await User.create({
       firstName,
       lastName,
-      email,
+      email: normalizedEmail,
       password: hashedPassword,
+      employeeId: trimmedEmployeeId,
       role,
     });
 
+    const safeUser = user.toObject();
+    delete safeUser.password;
+
     res.status(201).json({
       message: "User registered successfully",
-      user,
+      user: safeUser,
     });
-
   } catch (error) {
     res.status(500).json({
       message: error.message,
@@ -44,15 +56,13 @@ export async function registerUser(req, res) {
   }
 }
 
-
 // LOGIN USER - http://localhost:5000/api/users/login
 export async function loginUser(req, res) {
   try {
-
     const { email, password } = req.body;
+    const normalizedEmail = email?.trim().toLowerCase();
 
-    // find user
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: normalizedEmail });
 
     if (!user) {
       return res.status(400).json({
@@ -60,7 +70,6 @@ export async function loginUser(req, res) {
       });
     }
 
-    // compare password
     const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
@@ -69,11 +78,13 @@ export async function loginUser(req, res) {
       });
     }
 
-    // generate token
     const token = jwt.sign(
       {
         id: user._id,
         role: user.role,
+        employeeId: user.employeeId,
+        firstName: user.firstName,
+        lastName: user.lastName,
       },
       process.env.JWT_SECRET,
       {
@@ -81,35 +92,30 @@ export async function loginUser(req, res) {
       }
     );
 
+    const safeUser = user.toObject();
+    delete safeUser.password;
+
     res.status(200).json({
       message: "Login successful",
       token,
-      user,
+      user: safeUser,
     });
-
   } catch (error) {
-
     res.status(500).json({
       message: error.message,
     });
-
   }
 }
-
 
 // GET ALL USERS - http://localhost:5000/api/users
 export async function getAllUsers(req, res) {
   try {
-
     const users = await User.find().select("-password");
 
     res.status(200).json(users);
-
   } catch (error) {
-
     res.status(500).json({
       message: error.message,
     });
-
   }
 }

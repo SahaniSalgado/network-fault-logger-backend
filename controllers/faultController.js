@@ -4,14 +4,26 @@ import User from "../models/user.js";
 // CREATE FAULT - POST /api/faults - http://localhost:5000/api/faults
 export async function createFault(req, res) {
   try {
-    const { faultType, status, description, location, technician, beforeImageUrl, afterImageUrl } = req.body;
+    const { faultType, status, description, location, beforeImageUrl, afterImageUrl } = req.body;
+
+    if (!req.user?.employeeId || !req.user?.firstName || !req.user?.lastName) {
+      return res.status(400).json({
+        message: "Authenticated employee details are required",
+      });
+    }
+
+    const employeeName = `${req.user.firstName} ${req.user.lastName}`.trim();
+    const userId = req.user._id?.toString?.() || req.user.id;
 
     const fault = await Fault.create({
       faultType,
       status,
       description,
       location,
-      technician,
+      technician: req.user._id,
+      employeeId: req.user.employeeId,
+      employeeName,
+      userId,
       beforeImageUrl,
       afterImageUrl,
     });

@@ -13,6 +13,24 @@ const faultSchema = new mongoose.Schema(
         longitude: Number
     },
 
+    employeeId: {
+        type: String,
+        required: true,
+        trim: true,
+    },
+
+    employeeName: {
+        type: String,
+        required: true,
+        trim: true,
+    },
+
+    userId: {
+        type: String,
+        required: true,
+        trim: true,
+    },
+
     technician: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User"
