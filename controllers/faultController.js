@@ -64,7 +64,21 @@ export async function getFaultStats(req, res) {
 export async function getAllFaults(req, res) {
   try {
     const faults = await Fault.find().populate("technician", "firstName lastName email role");
-    res.status(200).json(faults);
+
+    const normalizedFaults = faults.map((fault) => {
+      const faultObject = fault.toObject();
+      const technician = faultObject.technician;
+      const submittedByName = technician
+        ? `${technician.firstName || ""} ${technician.lastName || ""}`.trim()
+        : faultObject.employeeName || "Pending";
+
+      return {
+        ...faultObject,
+        submittedByName,
+      };
+    });
+
+    res.status(200).json(normalizedFaults);
   } catch (error) {
     res.status(500).json({
       message: error.message,
