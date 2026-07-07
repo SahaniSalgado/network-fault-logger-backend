@@ -2,8 +2,10 @@ import express from "express";
 import {
   loginUser,
   getAllUsers,
-  registerUser
+  registerUser,
+  deleteUser,
 } from "../controllers/userController.js";
+import { protect } from "../middleware/authMiddleware.js";
 
 const userRouter = express.Router();
 
@@ -16,8 +18,11 @@ userRouter.post("/register", registerUser);
 userRouter.post("/login", loginUser);
 
 
-// GET ALL USERS (Admin use later)
-userRouter.get("/", getAllUsers);
+// GET ALL USERS
+userRouter.get("/", protect, getAllUsers);
+
+// DELETE TECHNICIAN ACCOUNT
+userRouter.delete("/:id", protect, deleteUser);
 
 
 
