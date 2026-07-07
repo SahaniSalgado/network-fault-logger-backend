@@ -108,7 +108,93 @@ export async function getFaultStats(req, res) {
 // GET ALL FAULTS - GET /api/faults
 export async function getAllFaults(req, res) {
   try {
-    const faults = await Fault.find().populate("technician", "firstName lastName email role");
+    // Build query filters from request query parameters
+    const {
+      techEmployeeId,
+      techName,
+      location,
+      resolver,
+      status,
+      faultType,
+      startDate,
+      endDate,
+    } = req.query;
+
+    const filter = {};
+
+    // Status filter (case-insensitive). If 'All' or not provided, don't filter by status.
+    if (status && status.toLowerCase() !== "all") {
+      filter.status = new RegExp(`^${status}$`, "i");
+    }
+
+    // Fault type filter
+    if (faultType) {
+      filter.faultType = faultType;
+    }
+
+    // Location filter (search in location.locationName)
+    if (location) {
+      filter["location.locationName"] = new RegExp(location, "i");
+    }
+
+    // Date range filter on creation date
+    if (startDate || endDate) {
+      filter.createdAt = {};
+      if (startDate) {
+        const sd = new Date(startDate);
+        if (!isNaN(sd)) filter.createdAt.$gte = sd;
+      }
+      if (endDate) {
+        const ed = new Date(endDate);
+        if (!isNaN(ed)) filter.createdAt.$lte = ed;
+      }
+      // Remove empty createdAt if dates were invalid
+      if (Object.keys(filter.createdAt).length === 0) delete filter.createdAt;
+    }
+
+    // Resolver / submitted-by search: matches repairSubmittedByName, repairSubmittedById, or employeeName
+    if (resolver) {
+      const re = new RegExp(resolver, "i");
+      filter.$or = filter.$or || [];
+      filter.$or.push({ repairSubmittedByName: re }, { repairSubmittedById: re }, { employeeName: re });
+    }
+
+    // Technician filters may require looking up users first
+    const techIds = [];
+    if (techEmployeeId || techName) {
+      const userQuery = {};
+      const orCond = [];
+      if (techEmployeeId) {
+        userQuery.employeeId = techEmployeeId;
+      }
+      if (techName) {
+        const nameRe = new RegExp(techName, "i");
+        orCond.push({ firstName: nameRe }, { lastName: nameRe });
+        // also try matching full name
+        orCond.push({ $expr: { $regexMatch: { input: { $concat: ["$firstName", " ", "$lastName"] }, regex: techName, options: "i" } } });
+      }
+
+      let users = [];
+      if (Object.keys(userQuery).length > 0) {
+        users = await User.find(userQuery).select("_id employeeId firstName lastName");
+      }
+
+      if (orCond.length > 0) {
+        const orUsers = await User.find({ $or: orCond }).select("_id employeeId firstName lastName");
+        users = users.concat(orUsers);
+      }
+
+      // Deduplicate ids
+      users.forEach((u) => {
+        if (u && u._id) techIds.push(u._id);
+      });
+
+      if (techIds.length > 0) {
+        filter.technician = { $in: techIds };
+      }
+    }
+
+    const faults = await Fault.find(filter).populate("technician", "firstName lastName email role employeeId");
     const normalizedFaults = faults.map(normalizeFault);
 
     res.status(200).json(normalizedFaults);
