@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 
+// Mongoose schema for application users.
+// Supports admins and technicians with email, employee ID, and hashed credentials.
 const userSchema = new mongoose.Schema(
     {
 

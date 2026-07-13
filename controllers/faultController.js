@@ -1,6 +1,8 @@
 import Fault from "../models/fault.js";
 import User from "../models/user.js";
 
+// Convert a stored value into a normalized array of image URLs.
+// This supports both single string values and arrays of URLs.
 const normalizeImageUrls = (value) => {
   if (!value) return [];
   if (Array.isArray(value)) {
@@ -9,6 +11,8 @@ const normalizeImageUrls = (value) => {
   return [value].filter(Boolean);
 };
 
+// Normalize a fault document into a shape that is easier to consume by clients.
+// This includes reporter names, technician names, image arrays, and default values.
 const normalizeFault = (fault) => {
   const faultObject = fault.toObject ? fault.toObject() : { ...fault };
   const technician = faultObject.technician;

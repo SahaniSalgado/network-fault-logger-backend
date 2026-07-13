@@ -4,6 +4,9 @@ import Fault from "../models/fault.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
+// User-facing authentication and management endpoints for registration, login, user listing, and deletion.
+// These endpoints are used by the frontend to build the necessary admin + technician user workflows.
+
 // REGISTER USER - http://localhost:5000/api/users/register
 export async function registerUser(req, res) {
   try {

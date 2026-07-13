@@ -1,6 +1,8 @@
 import jwt from "jsonwebtoken";
 import User from "../models/user.js";
 
+// Authentication middleware for protected routes.
+// Verifies the JWT token from the Authorization header and attaches the user object to req.user.
 export async function protect(req, res, next) {
   try {
     const authHeader = req.headers.authorization;

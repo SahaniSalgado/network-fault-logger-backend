@@ -9,14 +9,14 @@ import { protect } from "../middleware/authMiddleware.js";
 
 const userRouter = express.Router();
 
+// User authentication and management routes.
+// These routes handle registration, login, user listing, and technician deletion.
 
 // REGISTER USER
 userRouter.post("/register", registerUser);
 
-
 // LOGIN USER
 userRouter.post("/login", loginUser);
-
 
 // GET ALL USERS
 userRouter.get("/", protect, getAllUsers);

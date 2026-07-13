@@ -4,6 +4,7 @@ import { protect } from "../middleware/authMiddleware.js";
 
 const faultRouter = express.Router();
 
+// Fault management routes
 faultRouter.post("/", protect, createFault);
 faultRouter.get("/stats", getFaultStats);
 faultRouter.get("/:id", getFaultById);

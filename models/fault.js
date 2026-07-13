@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 
+// Mongoose schema defining the shape of a fault record in MongoDB.
+// Fault records include metadata about the location, reporting technician, and repair evidence.
 const faultSchema = new mongoose.Schema(
   {
     faultType: String,

@@ -10,14 +10,16 @@ import faultRouter from "./routers/faultRouter.js";
 
 
 
+// Load environment variables from .env before using them in configuration.
 dotenv.config();
 
 const app = express(); 
 
+// Middleware
 app.use(cors());
 app.use(express.json());
 
-// ROUTES
+// Register API routes for users and fault management.
 app.use("/api/users", userRouter);
 app.use("/api/faults", faultRouter);
 
@@ -30,6 +32,7 @@ app.use("/api/faults", faultRouter);
 // MongoDB connection
 const mongodbURI = process.env.MONGO_URI;
 
+// Connect to MongoDB and start the application server once the database is available.
 mongoose
   .connect(mongodbURI)
   .then(() => {
