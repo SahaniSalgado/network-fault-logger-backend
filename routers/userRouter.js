@@ -4,6 +4,8 @@ import {
   getAllUsers,
   registerUser,
   deleteUser,
+  approveUser,
+  createAdminUser,
 } from "../controllers/userController.js";
 import { protect } from "../middleware/authMiddleware.js";
 
@@ -23,6 +25,12 @@ userRouter.get("/", protect, getAllUsers);
 
 // DELETE TECHNICIAN ACCOUNT
 userRouter.delete("/:id", protect, deleteUser);
+
+// APPROVE TECHNICIAN ACCOUNT
+userRouter.patch("/:id/approve", protect, approveUser);
+
+// CREATE ADMIN ACCOUNT (ADMIN-ONLY)
+userRouter.post("/admin", protect, createAdminUser);
 
 
 

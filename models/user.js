@@ -44,6 +44,12 @@ const userSchema = new mongoose.Schema(
       default: "technician",
     },
 
+    approvalStatus: {
+      type: String,
+      enum: ["pending", "approved"],
+      default: "approved",
+    },
+
      profileImage: {
      type: String,
      required : true,

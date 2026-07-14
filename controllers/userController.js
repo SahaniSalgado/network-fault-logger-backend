@@ -10,9 +10,11 @@ import jwt from "jsonwebtoken";
 // REGISTER USER - http://localhost:5000/api/users/register
 export async function registerUser(req, res) {
   try {
-    const { firstName, lastName, email, password, role, employeeId } = req.body;
+    const { firstName, lastName, email, password, employeeId } = req.body;
     const trimmedEmployeeId = employeeId?.trim();
     const normalizedEmail = email?.trim().toLowerCase();
+    const normalizedRole = "technician";
+    const approvalStatus = "pending";
 
     if (!firstName || !lastName || !normalizedEmail || !password || !trimmedEmployeeId) {
       return res.status(400).json({
@@ -43,14 +45,15 @@ export async function registerUser(req, res) {
       email: normalizedEmail,
       password: hashedPassword,
       employeeId: trimmedEmployeeId,
-      role,
+      role: normalizedRole,
+      approvalStatus,
     });
 
     const safeUser = user.toObject();
     delete safeUser.password;
 
     res.status(201).json({
-      message: "User registered successfully",
+      message: "Registration submitted. Awaiting admin approval",
       user: safeUser,
     });
   } catch (error) {
@@ -79,6 +82,12 @@ export async function loginUser(req, res) {
     if (!isMatch) {
       return res.status(400).json({
         message: "Invalid email or password",
+      });
+    }
+
+    if (user.role === "technician" && user.approvalStatus === "pending") {
+      return res.status(403).json({
+        message: "Your account is pending admin approval",
       });
     }
 
@@ -160,6 +169,100 @@ export async function deleteUser(req, res) {
 
     res.status(200).json({
       message: "Technician account deleted successfully",
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+}
+
+// APPROVE TECHNICIAN USER
+export async function approveUser(req, res) {
+  try {
+    if (!req.user || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+
+    const userId = req.params.id;
+
+    if (!userId) {
+      return res.status(400).json({ message: "User ID is required" });
+    }
+
+    const userToApprove = await User.findById(userId);
+
+    if (!userToApprove) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    if (userToApprove.role !== "technician") {
+      return res.status(400).json({ message: "Only technician accounts can be approved" });
+    }
+
+    if (userToApprove.approvalStatus === "approved") {
+      return res.status(200).json({ message: "User is already approved" });
+    }
+
+    userToApprove.approvalStatus = "approved";
+    await userToApprove.save();
+
+    const safeUser = userToApprove.toObject();
+    delete safeUser.password;
+
+    res.status(200).json({
+      message: "Technician account approved successfully",
+      user: safeUser,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+}
+
+// CREATE ADMIN USER (ADMIN-ONLY)
+export async function createAdminUser(req, res) {
+  try {
+    if (!req.user || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+
+    const { firstName, lastName, email, password, employeeId } = req.body;
+    const trimmedEmployeeId = employeeId?.trim();
+    const normalizedEmail = email?.trim().toLowerCase();
+
+    if (!firstName || !lastName || !normalizedEmail || !password || !trimmedEmployeeId) {
+      return res.status(400).json({
+        message: "Please provide first name, last name, email, password, and employee ID",
+      });
+    }
+
+    const existingUser = await User.findOne({ email: normalizedEmail });
+    const existingEmployeeId = await User.findOne({ employeeId: trimmedEmployeeId });
+
+    if (existingUser) {
+      return res.status(400).json({ message: "User already exists with that email" });
+    }
+
+    if (existingEmployeeId) {
+      return res.status(400).json({ message: "Employee ID already exists" });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = await User.create({
+      firstName,
+      lastName,
+      email: normalizedEmail,
+      password: hashedPassword,
+      employeeId: trimmedEmployeeId,
+      role: "admin",
+      approvalStatus: "approved",
+    });
+
+    const safeUser = user.toObject();
+    delete safeUser.password;
+
+    res.status(201).json({
+      message: "Admin account created successfully",
+      user: safeUser,
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
