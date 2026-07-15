@@ -50,6 +50,7 @@ export async function createFault(req, res) {
       resolutionDate,
       repairSubmittedByName,
       repairSubmittedById,
+      repairNote,
     } = req.body;
 
     if (!req.user?.employeeId || !req.user?.firstName || !req.user?.lastName) {
@@ -75,6 +76,7 @@ export async function createFault(req, res) {
       resolutionDate,
       repairSubmittedByName: repairSubmittedByName || employeeName,
       repairSubmittedById: repairSubmittedById || req.user.employeeId,
+      repairNote,
     });
 
     res.status(201).json({
@@ -219,6 +221,56 @@ export async function getFaultById(req, res) {
     }
 
     res.status(200).json(normalizeFault(fault));
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+}
+
+// COMPLETE IN-PROGRESS FAULT - PATCH /api/faults/:id/complete
+export async function completeFault(req, res) {
+  try {
+    const { afterImageUrl, repairNote, resolutionDate } = req.body;
+
+    if (!afterImageUrl) {
+      return res.status(400).json({ message: "After-repair image is required" });
+    }
+
+    const fault = await Fault.findById(req.params.id);
+
+    if (!fault) {
+      return res.status(404).json({ message: "Fault not found" });
+    }
+
+    const currentUserId = req.user?._id?.toString?.() || req.user?.id;
+    const faultTechnicianId = fault.technician?.toString?.();
+    const isOwnerByTechnician = Boolean(currentUserId && faultTechnicianId && currentUserId === faultTechnicianId);
+    const isOwnerByEmployeeId = Boolean(req.user?.employeeId && fault.employeeId === req.user.employeeId);
+    const isAdmin = req.user?.role === "admin";
+
+    if (!isOwnerByTechnician && !isOwnerByEmployeeId && !isAdmin) {
+      return res.status(403).json({ message: "You can only complete your own in-progress faults" });
+    }
+
+    if (!fault.status || !/in\s*progress/i.test(fault.status)) {
+      return res.status(400).json({ message: "Only in-progress faults can be marked completed" });
+    }
+
+    const existingAfterImages = normalizeImageUrls(fault.afterImageUrl);
+    fault.afterImageUrl = [...existingAfterImages, afterImageUrl];
+    fault.status = "Completed";
+    fault.repairNote = repairNote || "";
+    fault.resolutionDate = resolutionDate || new Date().toISOString();
+    fault.repairSubmittedByName = `${req.user?.firstName || ""} ${req.user?.lastName || ""}`.trim() || fault.repairSubmittedByName;
+    fault.repairSubmittedById = req.user?.employeeId || currentUserId || fault.repairSubmittedById;
+
+    await fault.save();
+
+    const populatedFault = await Fault.findById(fault._id).populate("technician", "firstName lastName email role employeeId");
+
+    res.status(200).json({
+      message: "Fault marked as completed",
+      fault: normalizeFault(populatedFault),
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

@@ -45,6 +45,7 @@ const faultSchema = new mongoose.Schema(
     },
 
     resolutionDate: String,
+    repairNote: String,
     repairSubmittedByName: String,
     repairSubmittedById: String,
   },
