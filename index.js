@@ -2,16 +2,19 @@ import express from "express";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 import cors from "cors";
+import path from "path";
+import { fileURLToPath } from "url";
 import userRouter from "./routers/userRouter.js";
 import faultRouter from "./routers/faultRouter.js";
 
+// Load environment variables from the backend .env regardless of launch directory.
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, ".env") });
 
-
-
-
-
-// Load environment variables from .env before using them in configuration.
-dotenv.config();
+if (!process.env.GOOGLE_CLIENT_ID) {
+  console.error("Missing GOOGLE_CLIENT_ID in backend .env");
+}
 
 const app = express(); 
 

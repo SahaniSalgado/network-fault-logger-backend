@@ -1,6 +1,9 @@
 import express from "express";
 import {
   loginUser,
+  googleLoginUser,
+  forgotPassword,
+  resetPassword,
   getAllUsers,
   registerUser,
   deleteUser,
@@ -19,6 +22,15 @@ userRouter.post("/register", registerUser);
 
 // LOGIN USER
 userRouter.post("/login", loginUser);
+
+// GOOGLE LOGIN USER
+userRouter.post("/google-login", googleLoginUser);
+
+// FORGOT PASSWORD
+userRouter.post("/forgot-password", forgotPassword);
+
+// RESET PASSWORD
+userRouter.post("/reset-password/:token", resetPassword);
 
 // GET ALL USERS
 userRouter.get("/", protect, getAllUsers);
